@@ -60,9 +60,9 @@ function create_alternative_generating_problem!(
     modeling_method::Symbol = :Max_Distance,
     metric::Distances.SemiMetric = SqEuclidean(),
 ) where {T<:Union{VariableRef,AffExpr},N}
-    optimal_value = objective_value(model)
-    old_objective = objective_function(model)
-    old_objective_sense = objective_sense(model)
+    initial_objective_value = objective_value(model)
+    initial_objective = objective_function(model)
+    initial_objective_sense = objective_sense(model)
 
     # get random variables to minimize and maximize where there is no overlap between minimizing and maximizing
     @info "Creating the new objective function"
@@ -73,19 +73,19 @@ function create_alternative_generating_problem!(
 
     f(model, variables, fixed_variables; weights = weights, metric = metric)
 
-    @info "Adding the old objective function as a constraint to the model"
-    # Constraint ensuring maximum difference in objective value to optimal solution. The sign of `optimal_value` is used to ensure that a negative `optimal_value` does not lead to an infeasible bound requiring a better than optimal solution.
-    if old_objective_sense == MAX_SENSE
+    @info "Adding the initial objective function as the optimality gap constraint to the model"
+    # Constraint ensuring maximum difference in objective value to optimal solution. The sign of `initial_objective_value` is used to ensure that a negative `initial_objective_value` does not lead to an infeasible bound requiring a better than optimal solution.
+    if initial_objective_sense == MAX_SENSE
         @constraint(
             model,
-            original_objective,
-            old_objective ≥ optimal_value * (1 - optimality_gap * sign(optimal_value))
+            optimality_gap_constraint,
+            initial_objective ≥ initial_objective_value * (1 - optimality_gap * sign(initial_objective_value))
         )
     else
         @constraint(
             model,
-            original_objective,
-            old_objective ≤ optimal_value * (1 + optimality_gap * sign(optimal_value))
+            optimality_gap_constraint,
+            initial_objective ≤ initial_objective_value * (1 + optimality_gap * sign(initial_objective_value))
         )
     end
 end
