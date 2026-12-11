@@ -26,9 +26,9 @@
                   UnorderedPair(x_1, x_1) => 1,
                   UnorderedPair(x_2, x_2) => 1,
               ) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.GreaterThan(0.9 * (x_1_res + x_2_res))
     end
 
@@ -59,9 +59,9 @@
                   UnorderedPair(x_1, x_1) => 1,
                   UnorderedPair(x_2, x_2) => 1,
               ) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.LessThan(1.1 * (x_1_res + x_2_res))
     end
 
@@ -92,9 +92,9 @@
                   UnorderedPair(x_1, x_1) => 1,
                   UnorderedPair(x_2, x_2) => 1,
               ) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.GreaterThan(0.9 * (x_1_res + x_2_res)) &&
               is_fixed(x_2)
     end
@@ -125,9 +125,9 @@
                   UnorderedPair(x_1, x_1) => 1,
                   UnorderedPair(x_2, x_2) => 1,
               ) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.LessThan(1.1 * (x_1_res + x_2_res)) &&
               is_fixed(x_1)
     end
@@ -141,12 +141,12 @@ end
     @variable(model, 0 ≤ x_1 ≤ 1)
     @variable(model, 0 ≤ x_2 ≤ 1)
     @objective(model, Max, 2 * x_1 + x_2)
-    @constraint(model, original_objective, x_1 + x_2 ≥ 1.8)
+    @constraint(model, optimality_gap_constraint, x_1 + x_2 ≥ 1.8)
     JuMP.optimize!(model)
     # Store the values of `x_1` and `x_2` to test that the correct values are used in the created alternative generation problem.
     x_1_res = value(x_1)
     x_2_res = value(x_2)
-    old_objective = objective_function(model)
+    initial_objective = objective_function(model)
 
     NearOptimalAlternatives.update_objective_function!(
         model,
@@ -156,11 +156,11 @@ end
     # Test that the correct alternative problem is created and that `x_2` is fixed.
     @test objective_sense(model) == MAX_SENSE &&
           objective_function(model) ==
-          old_objective +
+          initial_objective +
           Distances.evaluate(SqEuclidean(), [x_1, x_2], [x_1_res, x_2_res]) &&
-          constraint_object(model[:original_objective]).func ==
+          constraint_object(model[:optimality_gap_constraint]).func ==
           AffExpr(0, x_1 => 1, x_2 => 1) &&
-          constraint_object(model[:original_objective]).set == MOI.GreaterThan(1.8)
+          constraint_object(model[:optimality_gap_constraint]).set == MOI.GreaterThan(1.8)
 end
 
 @testset "Test results with Max Distance as modeling_method." begin
