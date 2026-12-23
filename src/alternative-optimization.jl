@@ -79,13 +79,15 @@ function create_alternative_generating_problem!(
         @constraint(
             model,
             optimality_gap_constraint,
-            initial_objective ≥ initial_objective_value * (1 - optimality_gap * sign(initial_objective_value))
+            initial_objective ≥
+            initial_objective_value * (1 - optimality_gap * sign(initial_objective_value))
         )
     else
         @constraint(
             model,
             optimality_gap_constraint,
-            initial_objective ≤ initial_objective_value * (1 + optimality_gap * sign(initial_objective_value))
+            initial_objective ≤
+            initial_objective_value * (1 + optimality_gap * sign(initial_objective_value))
         )
     end
 end
