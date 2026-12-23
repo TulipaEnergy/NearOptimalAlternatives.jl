@@ -35,13 +35,13 @@ function Dist_initial!(
 ) where {T<:Union{VariableRef,AffExpr},N}
 
     vars_vec = [v for v in variables]
-    solution = value.(vars_vec)
+    initial_solution = value.(vars_vec)
 
     # Fix the variables that are fixed
     fix.(fixed_variables, value.(fixed_variables), force = true)
 
     set_objective_sense(model, FEASIBILITY_SENSE)
-    @objective(model, Max, Distances.evaluate(metric, vars_vec, solution))
+    @objective(model, Max, Distances.evaluate(metric, vars_vec, initial_solution))
 end
 
 
@@ -79,14 +79,16 @@ function Dist_update!(
     cumulative_distance = objective_function(model)
 
     vars_vec = [v for v in variables]
-    solution = value.(vars_vec)
+    previous_solution = value.(vars_vec)
 
     # Reset objective sense to be able to update objective function.
     set_objective_sense(model, FEASIBILITY_SENSE)
-    # Update objective by adding the distance between variables and the previous optimal solution.
+    # Update objective by adding the distance between variables and the previous
+    # solution, so the sum of the distances between the new solution and each of
+    # the previous solutions is maximized.
     @objective(
         model,
         Max,
-        cumulative_distance + Distances.evaluate(metric, vars_vec, solution)
+        cumulative_distance + Distances.evaluate(metric, vars_vec, previous_solution)
     )
 end

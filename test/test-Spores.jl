@@ -32,9 +32,9 @@
               weights[2] ≤ 1 + 1e-8 &&
               isapprox(JuMP.coefficient(obj, x_1), weights[1]) &&
               isapprox(JuMP.coefficient(obj, x_2), weights[2]) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.GreaterThan(0.9 * (x_1_res + x_2_res))
     end
 
@@ -71,9 +71,9 @@
               weights[2] ≤ 1 + 1e-8 &&
               isapprox(JuMP.coefficient(obj, x_1), weights[1]) &&
               isapprox(JuMP.coefficient(obj, x_2), weights[2]) &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.LessThan(1.1 * (x_1_res + x_2_res))
     end
 end
@@ -213,7 +213,7 @@ end
     @variable(model, 0 ≤ x_1 ≤ 1)
     @variable(model, 0 ≤ x_2 ≤ 1)
     @objective(model, Max, 2 * x_1 + x_2)
-    @constraint(model, original_objective, x_1 + x_2 ≥ 1.8)
+    @constraint(model, optimality_gap_constraint, x_1 + x_2 ≥ 1.8)
     JuMP.optimize!(model)
 
     weights = zeros(2)
@@ -234,9 +234,9 @@ end
           weights[2] ≤ 1 + 1e-8 &&
           isapprox(JuMP.coefficient(obj, x_1), weights[1]) &&
           isapprox(JuMP.coefficient(obj, x_2), weights[2]) &&
-          constraint_object(model[:original_objective]).func ==
+          constraint_object(model[:optimality_gap_constraint]).func ==
           AffExpr(0, x_1 => 1, x_2 => 1) &&
-          constraint_object(model[:original_objective]).set == MOI.GreaterThan(1.8)
+          constraint_object(model[:optimality_gap_constraint]).set == MOI.GreaterThan(1.8)
 end
 
 @testset "Test generate alternatives with Spores as modeling_method." begin

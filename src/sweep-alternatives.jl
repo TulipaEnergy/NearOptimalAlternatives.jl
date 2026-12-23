@@ -21,7 +21,7 @@ This reuses the existing modelling-for-generating-alternatives machinery
 [`update_objective_function!`](@ref)): any `modeling_method` that discovers a
 direction (`:Spores`, `:HSJ`, `:Max_Distance`, ...) is supported unchanged. For
 each of the `n_directions` discovered directions, the objective (the direction)
-is held fixed while the `original_objective` budget constraint is re-solved at
+is held fixed while the `optimality_gap_constraint` budget constraint is re-solved at
 `n_budget` cost levels spanning `[C*, (1 + optimality_gap)·C*]`, collecting every
 intermediate optimum. The result is a dense near-optimal front per direction
 instead of just its boundary endpoint.
@@ -117,11 +117,11 @@ function generate_alternatives_sweep!(
         metric = metric,
     )
 
-    bud = constraint_by_name(model, "original_objective")
+    bud = constraint_by_name(model, "optimality_gap_constraint")
     if isnothing(bud)
-        throw(ErrorException("Expected an `original_objective` budget constraint."))
+        throw(ErrorException("Expected an `optimality_gap_constraint` budget constraint."))
     end
-    # The constraint is `old_objective {<=,>=} optimal_value*(1 +/- gap)`. JuMP's
+    # The constraint is `initial_objective {<=,>=} initial_objective_value*(1 +/- gap)`. JuMP's
     # normalised RHS moves the objective's constant out, so recover that constant
     # offset once and reuse it to set any intermediate level L exactly.
     full_level =

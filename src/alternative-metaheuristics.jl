@@ -106,11 +106,11 @@ function create_objective(
     index_map::Dict{Int64,Int64},
     fixed_variables::Dict{MOI.VariableIndex,Float64},
 )
-    original_objective = JuMP.objective_function(model)
+    initial_objective = JuMP.objective_function(model)
     solution_values = collect(Float64, values(solution))
     # Compute objective value of original LP.
-    original_objective_value =
-        extract_objective(original_objective, solution_values, index_map, fixed_variables)
+    initial_objective_value =
+        extract_objective(initial_objective, solution_values, index_map, fixed_variables)
     # Obtain all constraints from model (including variable bounds).
     constraints = JuMP.all_constraints(model, include_variable_in_set_constraints = true)
     constraint_functions =
@@ -126,16 +126,16 @@ function create_objective(
         if JuMP.objective_sense(model) == JuMP.MAX_SENSE
             push!(
                 gx,
-                original_objective_value *
-                (1 - optimality_gap * sign(original_objective_value)) -
-                extract_objective(original_objective, x, index_map, fixed_variables),
+                initial_objective_value *
+                (1 - optimality_gap * sign(initial_objective_value)) -
+                extract_objective(initial_objective, x, index_map, fixed_variables),
             )
         else
             push!(
                 gx,
-                extract_objective(original_objective, x, index_map, fixed_variables) -
-                original_objective_value *
-                (1 + optimality_gap * sign(original_objective_value)),
+                extract_objective(initial_objective, x, index_map, fixed_variables) -
+                initial_objective_value *
+                (1 + optimality_gap * sign(initial_objective_value)),
             )
         end
         # initialize set of equality constraints.

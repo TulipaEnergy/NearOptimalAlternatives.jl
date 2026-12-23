@@ -9,7 +9,7 @@
         )
     end
 
-    @testset "Test error when no `original_objective` constraint present." begin
+    @testset "Test error when no `optimality_gap_constraint` constraint present." begin
         optimizer = Ipopt.Optimizer
         model = JuMP.Model(optimizer)
 
@@ -35,7 +35,7 @@
         @variable(model, 0 ≤ x_1 ≤ 1)
         @variable(model, 0 ≤ x_2 ≤ 1)
         @objective(model, Max, (x_1 - 1)^2 + (x_2 - 1)^2)
-        @constraint(model, original_objective, x_1 + x_2 ≥ 1.8)
+        @constraint(model, optimality_gap_constraint, x_1 + x_2 ≥ 1.8)
 
         results = NearOptimalAlternatives.AlternativeSolutions([], [])
         JuMP.optimize!(model)

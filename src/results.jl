@@ -33,16 +33,18 @@ function update_solutions!(results::AlternativeSolutions, model::JuMP.Model)
     end
     push!(results.solutions, solution)
 
-    # Retrieve constraint for maximum difference to original objective and compute original objective value.
-    original_objective = constraint_by_name(model, "original_objective")
-    if isnothing(original_objective)
+    # Retrieve the optimality gap constraint and store its value: the left-hand
+    # side is the initial objective function, so this is the objective value of
+    # the original problem evaluated at the new (alternative) solution.
+    optimality_gap_constraint = constraint_by_name(model, "optimality_gap_constraint")
+    if isnothing(optimality_gap_constraint)
         throw(
             ErrorException(
-                "JuMP model $model has no constraint named `original_objective`",
+                "JuMP model $model has no constraint named `optimality_gap_constraint`",
             ),
         )
     end
-    push!(results.objective_values, value(original_objective))
+    push!(results.objective_values, value(optimality_gap_constraint))
 end
 
 """

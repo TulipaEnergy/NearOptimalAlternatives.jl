@@ -224,6 +224,37 @@ end
               h0 == [0.0] && # x_2 == 0.0
               h1 == [1.0]     # x_2 == 0.0
     end
+
+    @testset "Test minimisation problem objective gap constraint" begin
+        optimizer = Ipopt.Optimizer
+        model = JuMP.Model(optimizer)
+        @variable(model, 0 <= x_1 <= 1)
+        @variable(model, 0 <= x_2)
+        @variable(model, 0 <= x_3 <= 1)
+        @objective(model, Min, -x_1 + x_2 - x_3)
+        JuMP.optimize!(model)
+        solution = OrderedDict{VariableRef,Float64}()
+        solution[x_1] = 1.0
+        solution[x_2] = 0.0
+        solution[x_3] = 1.0
+        index_map = Dict{Int64,Int64}(1 => 1, 2 => 2, 3 => 3)
+        f = NearOptimalAlternatives.create_objective(
+            model,
+            solution,
+            0.5,
+            Distances.SqEuclidean(),
+            index_map,
+            Dict{MOI.VariableIndex,Float64}(),
+        )
+        f0, g0, h0 = f([0.0, 0.0, 0.0])
+        f1, g1, h1 = f([1.0, 1.0, 1.0])
+        # Initial objective value is -2, so the gap constraint is
+        # -x_1 + x_2 - x_3 <= -1, encoded as -x_1 + x_2 - x_3 + 1 <= 0.
+        @test f0 == [-2.0] && f1 == [-1.0]
+        @test length(g0) == 6 && isapprox(g0[1], 1.0; atol = 1e-6)
+        @test length(g1) == 6 && isapprox(g1[1], 0.0; atol = 1e-6)
+        @test h0 == [0.0] && h1 == [0.0]
+    end
 end
 
 @testset "Test creating metaheuristic alternative problem" begin

@@ -31,9 +31,9 @@
               weights[2] in [0, 1] &&
               JuMP.coefficient(obj, x_1) == weights[1] &&
               JuMP.coefficient(obj, x_2) == weights[2] &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.GreaterThan(0.9 * (x_1_res + x_2_res))
     end
 
@@ -69,9 +69,9 @@
               weights[2] in [0, 1] &&
               JuMP.coefficient(obj, x_1) == weights[1] &&
               JuMP.coefficient(obj, x_2) == weights[2] &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.LessThan(1.1 * (x_1_res + x_2_res))
     end
 
@@ -104,9 +104,9 @@
               weights[2] in [0, 1] &&
               JuMP.coefficient(obj, x_1) == weights[1] &&
               JuMP.coefficient(obj, x_2) == weights[2] &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.GreaterThan(0.9 * (x_1_res + x_2_res)) &&
               is_fixed(x_2)
     end
@@ -140,9 +140,9 @@
               weights[2] in [0, 1] &&
               JuMP.coefficient(obj, x_1) == weights[1] &&
               JuMP.coefficient(obj, x_2) == weights[2] &&
-              constraint_object(model[:original_objective]).func ==
+              constraint_object(model[:optimality_gap_constraint]).func ==
               AffExpr(0, x_1 => 1, x_2 => 1) &&
-              constraint_object(model[:original_objective]).set ==
+              constraint_object(model[:optimality_gap_constraint]).set ==
               MOI.LessThan(1.1 * (x_1_res + x_2_res)) &&
               is_fixed(x_1)
     end
@@ -159,14 +159,14 @@
         @objective(model, Max, x_1 - x_2 + 0 * x_3)
         JuMP.optimize!(model)
 
-        old_objective = JuMP.objective_function(model)
+        initial_objective = JuMP.objective_function(model)
         weights = zeros(3)
         DWV_initial!(
             model,
             [x_1, x_2, x_3],
             VariableRef[];
             weights = weights,
-            old_objective = old_objective,
+            initial_objective = initial_objective,
         )
 
         # DWV: weights depend on original objective coefficient sign:
@@ -189,13 +189,13 @@
         @objective(model, Max, x_1 - x_2 + 0 * x_3)
         JuMP.optimize!(model)
 
-        old_objective = JuMP.objective_function(model)
+        initial_objective = JuMP.objective_function(model)
         weights_update = zeros(3)
         DWV_update!(
             model,
             [x_1, x_2, x_3];
             weights = weights_update,
-            old_objective = old_objective,
+            initial_objective = initial_objective,
         )
 
         # Same rules apply to update
@@ -213,7 +213,7 @@ end
     @variable(model, 0 ≤ x_1 ≤ 1)
     @variable(model, 0 ≤ x_2 ≤ 1)
     @objective(model, Max, 2 * x_1 + x_2)
-    @constraint(model, original_objective, x_1 + x_2 ≥ 1.8)
+    @constraint(model, optimality_gap_constraint, x_1 + x_2 ≥ 1.8)
     JuMP.optimize!(model)
 
     weights = zeros(2)
@@ -231,9 +231,9 @@ end
           weights[2] in [0, 1] &&
           JuMP.coefficient(obj, x_1) == weights[1] &&
           JuMP.coefficient(obj, x_2) == weights[2] &&
-          constraint_object(model[:original_objective]).func ==
+          constraint_object(model[:optimality_gap_constraint]).func ==
           AffExpr(0, x_1 => 1, x_2 => 1) &&
-          constraint_object(model[:original_objective]).set == MOI.GreaterThan(1.8)
+          constraint_object(model[:optimality_gap_constraint]).set == MOI.GreaterThan(1.8)
 end
 
 @testset "Test results with Directionally Weighted Variables as modeling_method." begin

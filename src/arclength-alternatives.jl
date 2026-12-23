@@ -98,9 +98,9 @@ function generate_alternatives_arclength!(
         modeling_method = modeling_method,
         metric = metric,
     )
-    bud = constraint_by_name(model, "original_objective")
+    bud = constraint_by_name(model, "optimality_gap_constraint")
     if isnothing(bud)
-        throw(ErrorException("Expected an `original_objective` budget constraint."))
+        throw(ErrorException("Expected an `optimality_gap_constraint` budget constraint."))
     end
     full_level =
         is_max ? optimal_value * (1 - optimality_gap * s) :
