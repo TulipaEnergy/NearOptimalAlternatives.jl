@@ -275,3 +275,19 @@ end
         end
     end
 end
+
+@testset "Sweep: stored objective values include a constant term" begin
+    model = JuMP.Model(silent_ipopt())
+    @variable(model, 0 ≤ y_1 ≤ 1)
+    @variable(model, 0 ≤ y_2 ≤ 1)
+    @objective(model, Max, y_1 + y_2 + 10)
+    JuMP.optimize!(model)
+
+    results =
+        generate_alternatives_sweep!(model, 0.1, all_variables(model), 1; n_budget = 2)
+
+    @test !isempty(results.objective_values)
+    for (solution, objective_value) in zip(results.solutions, results.objective_values)
+        @test objective_value ≈ 10 + solution[y_1] + solution[y_2] atol = 1e-6
+    end
+end

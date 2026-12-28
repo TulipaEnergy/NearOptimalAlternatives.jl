@@ -93,8 +93,10 @@ function generate_alternatives_sweep!(
         throw(ArgumentError("Number of budget levels (= $n_budget) should be at least 1."))
     end
 
-    # Capture C* before the objective is rewritten into the first direction.
+    # Capture C* and the original objective before the objective is rewritten
+    # into the first direction.
     optimal_value = objective_value(model)
+    initial_objective = objective_function(model)
     s = sign(optimal_value)
     is_max = objective_sense(model) == MAX_SENSE
 
@@ -171,7 +173,7 @@ function generate_alternatives_sweep!(
                 @warn "Direction $k, budget $bi/$n_budget not solved ($(termination_status(model))); skipping."
                 continue
             end
-            update_solutions!(result, model)
+            update_solutions!(result, model; initial_objective = initial_objective)
             # The model objective is the diversity objective (the direction), so
             # `objective_value` here is the optimal diversity value at this budget
             # -- the natural y-axis of the near-optimal front, alongside the cost

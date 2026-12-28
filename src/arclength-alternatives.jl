@@ -83,6 +83,7 @@ function generate_alternatives_arclength!(
     end
 
     optimal_value = objective_value(model)
+    initial_objective = objective_function(model)
     s = sign(optimal_value)
     is_max = objective_sense(model) == MAX_SENSE
 
@@ -141,7 +142,7 @@ function generate_alternatives_arclength!(
             end
             div = objective_value(model)
             cost = value(bud)
-            update_solutions!(result, model)
+            update_solutions!(result, model; initial_objective = initial_objective)
             placed[] += 1
             st = _safe_solve_time(model)
             push!(
