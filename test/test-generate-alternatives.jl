@@ -316,3 +316,25 @@ end
               isapprox(results.solutions[1][x_1], 1.0, atol = 0.01)
     end
 end
+
+@testset "generate_alternatives_optimization! stores objective values with a constant term" begin
+    model = JuMP.Model(Ipopt.Optimizer)
+    set_silent(model)
+
+    @variable(model, 0 ≤ x_1 ≤ 1)
+    @variable(model, 0 ≤ x_2 ≤ 1)
+    @objective(model, Max, x_1 + x_2 + 10)
+    JuMP.optimize!(model)
+
+    results = NearOptimalAlternatives.generate_alternatives_optimization!(
+        model,
+        0.1,
+        all_variables(model),
+        2,
+    )
+
+    @test length(results.objective_values) == 2
+    for (solution, objective_value) in zip(results.solutions, results.objective_values)
+        @test objective_value ≈ 10 + solution[x_1] + solution[x_2] atol = 1e-6
+    end
+end

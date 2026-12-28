@@ -60,13 +60,17 @@ end
         variables::AbstractArray{T,N},
         weights::Vector{Float64}
     ) where {T<:Union{VariableRef,AffExpr},N}
+
+Update the DWV objective using weights whose sign is determined by the original
+objective's coefficients. Pass `initial_objective` when the model objective has
+already been replaced; otherwise the current model objective is used.
 """
 function DWV_update!(
     model::JuMP.Model,
     variables::AbstractArray{T,N};
     weights::Vector{Float64} = zeros(length(variables)),
     metric::Distances.SemiMetric = SqEuclidean(),
-    initial_objective::AffExpr = JuMP.objective_function(model), #TODO make sure the old objective is passed correctly
+    initial_objective::AffExpr = JuMP.objective_function(model),
 ) where {T<:Union{VariableRef,AffExpr},N}
     # Assign weights depending on coefficient sign
     for (i, v) in enumerate(variables)

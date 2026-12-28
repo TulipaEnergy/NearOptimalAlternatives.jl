@@ -55,3 +55,24 @@
               )
     end
 end
+
+@testset "Stored objective values include a constant objective term" begin
+    optimizer = Ipopt.Optimizer
+    model = JuMP.Model(optimizer)
+    set_silent(model)
+
+    @variable(model, 0 ≤ x ≤ 10)
+    @objective(model, Max, 2x + 10)
+    @constraint(model, optimality_gap_constraint, 2x + 10 ≤ 16)
+    initial_objective = objective_function(model)
+
+    results = NearOptimalAlternatives.AlternativeSolutions([], [])
+    JuMP.optimize!(model)
+    NearOptimalAlternatives.update_solutions!(
+        results,
+        model;
+        initial_objective = initial_objective,
+    )
+
+    @test results.objective_values[1] ≈ 16.0 atol = 1e-6
+end

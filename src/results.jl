@@ -17,11 +17,17 @@ AlternativeSolutions(solutions, objective_values) =
     AlternativeSolutions(solutions, objective_values, NamedTuple[])
 
 """
-    update_solutions!(results::AlternativeSolutions, model::JuMP.Model)
+    update_solutions!(results::AlternativeSolutions, model::JuMP.Model; initial_objective = nothing)
 
 Update the set of results `AlternativeSolutions` with the variable values obtained when solving the JuMP model `model`.
+
+When the model objective has been replaced for alternative generation, pass the original objective as `initial_objective`; its value at the current solution, including any constant term, is stored. If `initial_objective` is omitted, the value of the `optimality_gap_constraint` is stored.
 """
-function update_solutions!(results::AlternativeSolutions, model::JuMP.Model)
+function update_solutions!(
+    results::AlternativeSolutions,
+    model::JuMP.Model;
+    initial_objective = nothing,
+)
     if !is_solved_and_feasible(model)
         throw(ErrorException("JuMP model $model not solved when trying to read results."))
     end
@@ -33,9 +39,9 @@ function update_solutions!(results::AlternativeSolutions, model::JuMP.Model)
     end
     push!(results.solutions, solution)
 
-    # Retrieve the optimality gap constraint and store its value: the left-hand
-    # side is the initial objective function, so this is the objective value of
-    # the original problem evaluated at the new (alternative) solution.
+    # The normalized left-hand side of the optimality gap constraint is the
+    # initial objective without its constant term, so prefer the original
+    # objective expression when it is available.
     optimality_gap_constraint = constraint_by_name(model, "optimality_gap_constraint")
     if isnothing(optimality_gap_constraint)
         throw(
@@ -44,7 +50,12 @@ function update_solutions!(results::AlternativeSolutions, model::JuMP.Model)
             ),
         )
     end
-    push!(results.objective_values, value(optimality_gap_constraint))
+    objective_value = if isnothing(initial_objective)
+        value(optimality_gap_constraint)
+    else
+        value(initial_objective)
+    end
+    push!(results.objective_values, objective_value)
 end
 
 """

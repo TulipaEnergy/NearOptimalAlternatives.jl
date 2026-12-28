@@ -90,6 +90,10 @@ function generate_alternatives_optimization!(
         )
     end
 
+    # Preserve the original objective: it is replaced when the alternative
+    # generating problem is created below.
+    initial_objective = objective_function(model)
+
     result = AlternativeSolutions([], []) # Initialize the result container for storing alternative solutions.
 
 
@@ -106,7 +110,7 @@ function generate_alternatives_optimization!(
     @info "Solving model."
     JuMP.optimize!(model)
     @info "Solution #1/$n_alternatives found." solution_summary(model)
-    update_solutions!(result, model)
+    update_solutions!(result, model; initial_objective = initial_objective)
     d = _alt_solve_diagnostics(model)
     @info "alternative_solved" index = 1 solve_time = d.solve_time simplex_iterations =
         d.simplex_iterations barrier_iterations = d.barrier_iterations status = d.status
@@ -130,11 +134,12 @@ function generate_alternatives_optimization!(
             variables;
             weights = weights,
             modeling_method = modeling_method,
+            initial_objective = initial_objective,
         )
         @info "Solving model."
         JuMP.optimize!(model)
         @info "Solution #$i/$n_alternatives found." solution_summary(model)
-        update_solutions!(result, model)
+        update_solutions!(result, model; initial_objective = initial_objective)
         d = _alt_solve_diagnostics(model)
         @info "alternative_solved" index = i solve_time = d.solve_time simplex_iterations =
             d.simplex_iterations barrier_iterations = d.barrier_iterations status = d.status

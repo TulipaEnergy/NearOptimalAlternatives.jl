@@ -1,3 +1,5 @@
+using Random
+
 @testset "Test model after creating alternative problem optimization with Directionally Weighted Variables as modeling_method." begin
     @testset "Test simple maximization problem" begin
         optimizer = Ipopt.Optimizer
@@ -203,6 +205,65 @@
         @test weights_update[2] in [-1, 0]
         @test weights_update[3] in [-1, 0, 1]
     end
+end
+
+@testset "update_objective_function! uses the supplied original objective for DWV" begin
+    model = JuMP.Model(Ipopt.Optimizer)
+    set_silent(model)
+
+    @variable(model, 0 ≤ x_1 ≤ 1)
+    @variable(model, 0 ≤ x_2 ≤ 1)
+    @variable(model, 0 ≤ x_3 ≤ 1)
+    @objective(model, Max, x_1 - x_2 + 0 * x_3)
+    JuMP.optimize!(model)
+    initial_objective = objective_function(model)
+
+    NearOptimalAlternatives.create_alternative_generating_problem!(
+        model,
+        0.1,
+        VariableRef[],
+        all_variables(model);
+        modeling_method = :Directionally_Weighted_Variables,
+    )
+
+    weights = zeros(3)
+    NearOptimalAlternatives.update_objective_function!(
+        model,
+        all_variables(model);
+        weights = weights,
+        modeling_method = :Directionally_Weighted_Variables,
+        initial_objective = initial_objective,
+    )
+
+    @test weights[1] in (0, 1)
+    @test weights[2] in (-1, 0)
+    @test weights[3] in (-1, 0, 1)
+end
+
+@testset "DWV weights keep the original objective's signs across iterations" begin
+    Random.seed!(3)
+
+    model = JuMP.Model(Ipopt.Optimizer)
+    set_silent(model)
+
+    @variable(model, 0 ≤ x_1 ≤ 1)
+    @variable(model, 0 ≤ x_2 ≤ 1)
+    @variable(model, 0 ≤ x_3 ≤ 1)
+    @objective(model, Max, x_1 - x_2 + 0 * x_3)
+    JuMP.optimize!(model)
+
+    NearOptimalAlternatives.generate_alternatives_optimization!(
+        model,
+        0.1,
+        all_variables(model),
+        2;
+        modeling_method = :Directionally_Weighted_Variables,
+    )
+
+    objective = objective_function(model)
+    @test JuMP.coefficient(objective, x_1) in (0, 1)
+    @test JuMP.coefficient(objective, x_2) in (-1, 0)
+    @test JuMP.coefficient(objective, x_3) in (-1, 0, 1)
 end
 
 @testset "Test model after updating a solution with Directionally Weighted Variables as modeling_method." begin
