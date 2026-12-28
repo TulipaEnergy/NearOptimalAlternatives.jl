@@ -97,8 +97,10 @@ end
         model::JuMP.Model,
         variables::AbstractArray{T,N};
         weights::Vector{Float64} = zeros(length(variables)),
-        method::Symbol = :HSJ,
-        metric::Distances.SemiMetric = SqEuclidean()) where {T<:Union{VariableRef,AffExpr},N}
+        modeling_method::Symbol = :Max_Distance,
+        metric::Distances.SemiMetric = SqEuclidean(),
+        initial_objective = nothing,
+    ) where {T<:Union{VariableRef,AffExpr},N}
     )
 
 Add a previously found solution to a modelling-for-generating-alternatives problem. Used for iteratively finding multiple alternative solutions.
@@ -107,8 +109,9 @@ Add a previously found solution to a modelling-for-generating-alternatives probl
 - `model::JuMP.Model`: a solved JuMP model for which alternatives are generated.
 - `variables::AbstractArray{T,N}`: the variables of `model` for which are considered when generating alternatives.
 - `weights::Vector{Float64}`: a vector of weights used to update the objective function.
-- `method::Symbol = :HSJ`: the method used to model the problem for generating alternatives.
+- `modeling_method::Symbol = :Max_Distance`: the method used to model the problem for generating alternatives.
 - `metric::Distances.SemiMetric = SqEuclidean()`: the metric used to maximise the difference between alternatives and the optimal solution.
+- `initial_objective`: the original objective before it was replaced for alternative generation. Passed to `:Directionally_Weighted_Variables` so weight signs come from the original coefficients.
 
 """
 function update_objective_function!(
@@ -117,9 +120,20 @@ function update_objective_function!(
     weights::Vector{Float64} = zeros(length(variables)),
     modeling_method::Symbol = :Max_Distance,
     metric::Distances.SemiMetric = SqEuclidean(),
+    initial_objective = nothing,
 ) where {T<:Union{VariableRef,AffExpr},N}
     f = get(METHOD_DISPATCH_UPDATE, modeling_method) do
         throw(ArgumentError("Method $modeling_method is not supported."))
     end
-    f(model, variables; weights = weights, metric = metric)
+    if modeling_method === :Directionally_Weighted_Variables &&
+       initial_objective !== nothing
+        return f(
+            model,
+            variables;
+            weights = weights,
+            metric = metric,
+            initial_objective = initial_objective,
+        )
+    end
+    return f(model, variables; weights = weights, metric = metric)
 end

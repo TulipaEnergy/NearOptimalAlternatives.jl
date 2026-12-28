@@ -156,6 +156,7 @@ function generate_alternatives_sweep!(
                 weights = weights,
                 modeling_method = modeling_method,
                 metric = metric,
+                initial_objective = initial_objective,
             )
         end
         for (bi, g) in enumerate(gaps)

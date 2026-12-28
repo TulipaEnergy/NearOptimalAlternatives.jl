@@ -119,6 +119,7 @@ function generate_alternatives_arclength!(
                 weights = weights,
                 modeling_method = modeling_method,
                 metric = metric,
+                initial_objective = initial_objective,
             )
             # Restore after reading value() above: it invalidates the cached
             # solve, but this direction's first point (below) re-solves anyway.

@@ -134,6 +134,7 @@ function generate_alternatives_optimization!(
             variables;
             weights = weights,
             modeling_method = modeling_method,
+            initial_objective = initial_objective,
         )
         @info "Solving model."
         JuMP.optimize!(model)
